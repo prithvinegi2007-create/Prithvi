@@ -86,3 +86,93 @@ def showrates():
     print("when department and card number are entered.")
 
 
+def travel(vn, day):
+    return (vn, day) in daily
+
+
+def activepass(vn, day):
+    p = passes.get(vn)
+    if p and p["expires"] >= day:
+        return p
+    return None
+
+
+def asktype(opts):
+    names = "/".join(opts)
+    vt = input("Enter vehicle type (" + names + "): ").strip().lower()
+    while vt not in opts:
+        print("Invalid vehicle type!")
+        vt = input("Enter vehicle type (" + names + "): ").strip().lower()
+    return vt
+
+
+def askreq(msg):
+    val = input(msg).strip()
+    while not val:
+        print("This field is required.")
+        val = input(msg).strip()
+    return val
+
+
+def toll():
+    vn = input("Enter vehicle number: ").strip().upper()
+    if not vn:
+        print("Vehicle number is required.")
+        return
+
+    vt = asktype(rates)
+
+    print("\nCategory:")
+    print("1. Regular")
+    print("2. Army personnel")
+    print("3. High-ranking govt officer")
+
+    cat = input("Enter category (1-3, default 1): ").strip() or "1"
+    while cat not in ("1", "2", "3"):
+        print("Invalid category!")
+        cat = input("Enter category (1-3, default 1): ").strip() or "1"
+
+    now = datetime.datetime.now()
+    day = now.date().isoformat()
+    ts = now.strftime("%Y-%m-%d %H:%M:%S")
+    base = rates[vt]
+    dept = card = ""
+
+    if cat in exempt:
+        title, label = exempt[cat]
+        dept = askreq("Enter department / unit: ")
+        card = askreq("Enter card number: ").upper()
+        amt, catlabel = 0, label
+        print("\nNo toll -", title, "exemption.")
+
+    elif activepass(vn, day):
+        amt, catlabel = 0, "Yearly pass"
+        print("\nNo toll - yearly pass valid until", passes[vn]["expires"])
+
+    elif travel(vn, day):
+        amt, catlabel = base / 2, "Half toll"
+        print("\nVehicle already traveled today - half toll applies.")
+
+    else:
+        amt, catlabel = base, "Regular"
+
+    rec = {
+        "vn": vn,
+        "vt": vt,
+        "amt": amt,
+        "cat": catlabel,
+        "dept": dept,
+        "card": card,
+        "date": day,
+        "timestamp": ts
+    }
+
+    recs.append(rec)
+
+    if catlabel in ("Regular", "Half toll"):
+        daily[(vn, day)] = True
+
+    save()
+    print("\nToll collected: Rs.", fmt(amt), "from", vn, "(", vt, ") at", ts)
+
+
