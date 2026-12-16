@@ -176,3 +176,103 @@ def toll():
     print("\nToll collected: Rs.", fmt(amt), "from", vn, "(", vt, ") at", ts)
 
 
+def issuepass():
+    vn = input("Enter vehicle number: ").strip().upper()
+    if not vn:
+        print("Vehicle number is required.")
+        return
+
+    now = datetime.datetime.now()
+    day = now.date()
+
+    old = activepass(vn, day.isoformat())
+    if old:
+        print("\n", vn, "already has a yearly pass valid until", old["expires"])
+        return
+
+    vt = asktype(fees)
+    fee = fees[vt]
+    print("Yearly pass fee: Rs.", fmt(fee))
+
+    if input("Issue pass? (y/n): ").strip().lower() != "y":
+        print("Cancelled.")
+        return
+
+    exp = (day + datetime.timedelta(days=DAYS)).isoformat()
+    passes[vn] = {
+        "vt": vt,
+        "issued": day.isoformat(),
+        "expires": exp,
+        "fee": fee
+    }
+
+    recs.append({
+        "vn": vn,
+        "vt": vt,
+        "amt": fee,
+        "cat": "Yearly pass issued",
+        "dept": "",
+        "card": "",
+        "date": day.isoformat(),
+        "timestamp": now.strftime("%Y-%m-%d %H:%M:%S")
+    })
+
+    save()
+    print("\nYearly pass issued to", vn, "for Rs.", fmt(fee), "- valid until", exp)
+
+
+def checkpass():
+    vn = input("Enter vehicle number: ").strip().upper()
+    p = passes.get(vn)
+
+    if not p:
+        print("\nNo yearly pass found for", vn)
+        return
+
+    day = datetime.date.today().isoformat()
+    status = "ACTIVE" if p["expires"] >= day else "EXPIRED"
+    print("\n", vn, "(", p["vt"], ") issued", p["issued"],
+          "expires", p["expires"], "-", status)
+
+
+def printrows(rows):
+    print("\nVehicle No | Type | Amount | Category | Department | Card No | Timestamp")
+
+    for r in rows:
+        print(
+            r["vn"], "|", r["vt"], "| Rs.", fmt(r["amt"]), "|",
+            r.get("cat", "Regular"), "|", r.get("dept", "") or "-",
+            "|", r.get("card", "") or "-", "|", r["timestamp"]
+        )
+
+
+def showrecs():
+    if not recs:
+        print("\nNo records yet.")
+        return
+    printrows(recs)
+
+
+def total():
+    amt = sum(r["amt"] for r in recs)
+    print("\nTotal collected (tolls + yearly passes): Rs.", fmt(amt))
+
+
+def search():
+    vn = input("Vehicle number (leave blank to skip): ").strip().upper()
+    day = input("Date YYYY-MM-DD (leave blank to skip): ").strip()
+
+    res = recs
+
+    if vn:
+        res = [r for r in res if r["vn"] == vn]
+    if day:
+        res = [r for r in res if r["date"] == day]
+
+    if not res:
+        print("\nNo matching records.")
+        return
+
+    printrows(res)
+
+
