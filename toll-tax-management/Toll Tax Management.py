@@ -276,3 +276,46 @@ def search():
     printrows(res)
 
 
+def main():
+    print("---- TOLL TAX MANAGEMENT ----")
+
+    if not login():
+        return
+
+    load()
+
+    while True:
+        print("\n---- TOLL TAX MANAGEMENT ----")
+        print("1. Show Toll Rates")
+        print("2. Collect Toll")
+        print("3. Issue Yearly Pass")
+        print("4. Check Yearly Pass")
+        print("5. Show All Records")
+        print("6. Total Collection")
+        print("7. Search Records")
+        print("8. Exit")
+
+        ch = input("Enter choice: ")
+
+        if ch == "1":
+            showrates()
+        elif ch == "2":
+            toll()
+        elif ch == "3":
+            issuepass()
+        elif ch == "4":
+            checkpass()
+        elif ch == "5":
+            showrecs()
+        elif ch == "6":
+            total()
+        elif ch == "7":
+            search()
+        elif ch == "8":
+            print("Exiting program.")
+            break
+        else:
+            print("Invalid choice!")
+
+
+main()
