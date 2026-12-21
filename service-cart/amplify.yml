@@ -1,0 +1,13 @@
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - echo "Publishing static ServiceKart files"
+  artifacts:
+    baseDirectory: frontend
+    files:
+      - index.html
+      - assets/**/*
+  cache:
+    paths: []

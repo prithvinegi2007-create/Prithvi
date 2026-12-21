@@ -1,0 +1,9 @@
+title = "ServiceKart Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The password reset integration test uses a non-secret fixture password."
+paths = ['''src/test/java/com/localservicesfinder/PasswordResetIntegrationTest\.java''']
+regexes = ['''^newStrongPass99$''']
