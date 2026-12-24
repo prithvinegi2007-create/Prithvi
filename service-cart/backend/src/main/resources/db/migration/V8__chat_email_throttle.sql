@@ -1,0 +1,1 @@
+ALTER TABLE conversations ADD COLUMN last_email_at TIMESTAMP WITH TIME ZONE;

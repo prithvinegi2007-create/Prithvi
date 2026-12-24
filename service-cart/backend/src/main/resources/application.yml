@@ -1,0 +1,133 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  application:
+    name: local-services-finder
+  profiles:
+    # No implicit profile: deployments must explicitly choose prod, and local development must choose dev.
+    active: ${SPRING_PROFILES_ACTIVE:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+  flyway:
+    enabled: true
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+spring.lifecycle.timeout-per-shutdown-phase: 30s
+
+app:
+  images:
+    storage: ${IMAGE_STORAGE:local}
+    local-dir: ${LOCAL_IMAGE_DIR:./uploads}
+  api:
+    allowed-origins: ${API_ALLOWED_ORIGINS:http://localhost:5173}
+    web-url: ${WEB_BASE_URL:http://localhost:5173}
+    notification-web-url: ${NOTIFICATION_WEB_URL:}
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  mail:
+    from: ${MAIL_FROM:no-reply@localservicesfinder.local}
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/local_services_finder}
+    username: ${DB_USERNAME:lsf_dev}
+    password: ${DB_PASSWORD:lsf_dev}
+    driver-class-name: org.postgresql.Driver
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+management:
+  health:
+    mail:
+      enabled: false
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+app:
+  images:
+    storage: ${IMAGE_STORAGE:cloudinary}
+
+debug: false
+trace: false
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN
